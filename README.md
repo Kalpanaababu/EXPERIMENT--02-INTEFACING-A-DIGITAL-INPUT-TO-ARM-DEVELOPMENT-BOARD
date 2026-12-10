@@ -1,7 +1,6 @@
 # EXPERIMENT--02-INTEFACING-A-DIGITAL-INPUT-TO-ARM-DEVELOPMENT-BOARD
 ### Name : KALPANAA BABU TM
 ### Reg No : 212224230112
-### Date : 01-12-2026
 ## Aim: To Interface a Digital Input  (userpush button  ) to ARM   development board and write a  program to obtain  the data and flash the led  
 ## Components required: STM32 CUBE IDE, ARM IOT development board,  STM programmer tool.
 ## Theory 
@@ -58,11 +57,12 @@ The full form of an ARM is an advanced reduced instruction set computer (RISC) m
 #include "main.h"
 #include <stdbool.h>
 
+bool button;
+
+void led_blink(void);
+
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
-void push_button();
-
-bool button_status;
 
 int main(void)
 {
@@ -74,21 +74,26 @@ int main(void)
 
     while (1)
     {
-        push_button();
+        led_blink();
     }
 }
 
-void push_button()
+void led_blink(void)
 {
-    button_status = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_13);
+    button = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);
 
-    if (button_status == 0)
+    if (button == 0)
     {
         HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+        HAL_Delay(1000);
+
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+        HAL_Delay(1000);
     }
     else
     {
         HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+        HAL_Delay(1000);
     }
 }
 
@@ -97,11 +102,11 @@ void SystemClock_Config(void)
     RCC_OscInitTypeDef RCC_OscInitStruct = {0};
     RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
-    __HAL_RCC_PWR_CLK_ENABLE();
-    __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE2);
+    HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1);
 
     RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
     RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+    RCC_OscInitStruct.HSIDiv = RCC_HSI_DIV1;
     RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
     RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
 
@@ -110,15 +115,14 @@ void SystemClock_Config(void)
         Error_Handler();
     }
 
+    RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+
     RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK |
                                   RCC_CLOCKTYPE_SYSCLK |
-                                  RCC_CLOCKTYPE_PCLK1 |
-                                  RCC_CLOCKTYPE_PCLK2;
-
+                                  RCC_CLOCKTYPE_PCLK1;
     RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
     RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
     RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
-    RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
     if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
     {
@@ -130,15 +134,14 @@ static void MX_GPIO_Init(void)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 
-    __HAL_RCC_GPIOC_CLK_ENABLE();
     __HAL_RCC_GPIOA_CLK_ENABLE();
 
     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
 
-    GPIO_InitStruct.Pin = GPIO_PIN_13;
+    GPIO_InitStruct.Pin = GPIO_PIN_0;
     GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
     GPIO_InitStruct.Pull = GPIO_PULLUP;
-    HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
     GPIO_InitStruct.Pin = GPIO_PIN_5;
     GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -155,24 +158,16 @@ void Error_Handler(void)
     {
     }
 }
-
-#ifdef USE_FULL_ASSERT
-void assert_failed(uint8_t *file, uint32_t line)
-{
-}
-#endif
 ```
 
+
 ## Output  :
-<img width="1917" height="1078" alt="pmc - exp 2 - output" src="https://github.com/user-attachments/assets/b518bd1e-c4af-48ca-9734-65848d7bf029" />
 
+<img width="1600" height="1204" alt="WhatsApp Image 2026-10-31 at 2 44 40 PM" src="https://github.com/user-attachments/assets/dc36c14c-f266-4763-ba90-4897d32c089d" />
+ 
 ## layout of the circuit 
-
-<img width="747" height="503" alt="image" src="https://github.com/user-attachments/assets/25827572-178d-4056-acdd-b7388f42b4b1" />
-
-
-
- <img width="602" height="442" alt="image" src="https://github.com/user-attachments/assets/62f9f378-f92f-4121-970c-c03278a72761" />
+ 
+<img width="1919" height="1007" alt="image" src="https://github.com/user-attachments/assets/9275b921-fe08-4a7f-9771-a37e85494f51" />
 
  
 ## Result :
